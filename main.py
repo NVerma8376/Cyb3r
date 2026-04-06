@@ -382,6 +382,49 @@ Utilities:
         if "445/tcp" in data:
             print("medusa smb")
 
+
+    # -------------------------------------------------------
+    # DEVICE SCAN
+    # -------------------------------------------------------
+
+    def do_devices(self, line):
+        """Detect devices on network (nmap + arp scan)"""
+
+        print("\n=== DEVICE DISCOVERY ===\n")
+
+        network = input("Network (ex: 192.168.1.0/24): ")
+
+        print("\n1 Quick scan (nmap)")
+        print("2 Detailed scan (arp-scan)")
+
+        option = input("> ")
+
+        if option == "1":
+
+            if not self.check_tool("nmap"):
+                return
+
+            cmdline = f"nmap -sn {network}"
+
+        elif option == "2":
+
+            if not self.check_tool("arp-scan"):
+                print("[!] arp-scan not installed, falling back to nmap")
+                cmdline = f"nmap -sn {network}"
+            else:
+                interface = input("Interface (ex: wlan0): ")
+                cmdline = f"sudo arp-scan --interface={interface} --localnet"
+
+        else:
+            print("Invalid option")
+            return
+
+        print("\n[+] Running:", cmdline)
+        print()
+
+        os.system(cmdline)
+
+
     # -------------------------------------------------------
     # HANDLER
     # -------------------------------------------------------
